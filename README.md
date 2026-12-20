@@ -7,7 +7,7 @@ A native SwiftUI iPhone app for finding where a movie is available to stream, wa
 - Search movie titles and choose the matching release.
 - Browse availability by country and offer type.
 - Use a built-in demo catalog without an account or network.
-- Connect a personal TMDB API key for live movie and provider availability.
+- Use a TMDB API key bundled at build time for live movie and provider availability.
 
 Live provider data comes from TMDB and does not include rental or purchase prices. Open each service to confirm its current price and availability. Catalogs differ by country and change over time.
 
@@ -17,7 +17,7 @@ Live provider data comes from TMDB and does not include rental or purchase price
 2. Select an iPhone simulator from the device menu.
 3. Press **Run** (⌘R). The app launches in demo mode.
 4. Search for **Dune: Part Two**, **The Batman**, or **Everything Everywhere All at Once**, then tap a match to see sample offers.
-5. To test live data, open the sliders button, choose a country, and enter a TMDB API key. Create one at [the TMDB API settings page](https://www.themoviedb.org/settings/api). A network connection is required.
+5. To enable live data, copy `MovieFinder/Secrets.xcconfig.example` to `MovieFinder/Secrets.xcconfig`, add your key as `TMDB_API_KEY = your_key`, then build the app. The key is included in the app bundle and the local secrets file is ignored by Git. Create a key at [the TMDB API settings page](https://www.themoviedb.org/settings/api). A network connection is required.
 
 ## Install on an iPhone
 
@@ -26,7 +26,7 @@ Live provider data comes from TMDB and does not include rental or purchase price
 3. Select your Apple ID team. If prompted, change the bundle identifier to a unique value.
 4. Enable Developer Mode on the iPhone if Xcode asks, then press **Run**.
 
-For distribution to other people, use an Apple Developer account and distribute through TestFlight or the App Store. Do not ship your personal TMDB API key; each user can enter their own in Settings.
+For distribution to other people, use an Apple Developer account and distribute through TestFlight or the App Store. A key placed in `Secrets.xcconfig` is embedded in the installed app and can be extracted; do not treat it as a secret. For a public app, use a backend service to protect and manage the TMDB key. Never commit `Secrets.xcconfig` or share a personal key.
 
 ## Data attribution
 

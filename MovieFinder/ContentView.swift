@@ -9,7 +9,6 @@ private enum Palette {
 }
 
 struct ContentView: View {
-    @AppStorage("tmdbAPIKey") private var apiKey = ""
     @AppStorage("movieRegion") private var regionCode = "US"
 
     @State private var searchText = ""
@@ -20,6 +19,11 @@ struct ContentView: View {
     @State private var isLoadingOffers = false
     @State private var errorMessage: String?
     @State private var isShowingSettings = false
+
+    private var bundledAPIKey: String {
+        (Bundle.main.object(forInfoDictionaryKey: "TMDB_API_KEY") as? String ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     private var selectedCountry: Country {
         Country.supported.first { $0.code == regionCode } ?? Country.supported[0]
@@ -189,7 +193,7 @@ struct ContentView: View {
                     .tracking(1.3)
                     .foregroundStyle(Palette.muted)
                 Spacer()
-                if apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                if bundledAPIKey.isEmpty {
                     Label("Demo mode", systemImage: "play.circle.fill")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(Palette.accent)
@@ -313,7 +317,7 @@ struct ContentView: View {
                     .lineLimit(4)
             }
 
-            if apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if bundledAPIKey.isEmpty {
                 messageBanner("Demo data only — these services are examples, not current availability.", isError: false)
             }
 
@@ -383,19 +387,6 @@ struct ContentView: View {
                         }
                     }
                 }
-
-                Section {
-                    SecureField("TMDB API key", text: $apiKey)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    Text("Add your personal TMDB API key to search current movie listings. Your key is stored on this device.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                } header: {
-                    Text("Live streaming data")
-                } footer: {
-                    Link("Get an API key from TMDB", destination: URL(string: "https://www.themoviedb.org/settings/api")!)
-                }
             }
             .scrollContentBackground(.hidden)
             .background(Palette.background)
@@ -414,7 +405,7 @@ struct ContentView: View {
     private var attribution: some View {
         VStack(spacing: 6) {
             Text("Streaming availability varies by country and can change.")
-            if !apiKey.isEmpty {
+            if !bundledAPIKey.isEmpty {
                 Text("This product uses the TMDB API but is not endorsed or certified by TMDB.")
             }
         }
@@ -477,11 +468,11 @@ struct ContentView: View {
         offerGroups = []
         defer { isSearching = false }
 
-        let key = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        let key = bundledAPIKey
         if key.isEmpty {
             movies = DemoCatalog.search(query)
             if movies.isEmpty {
-                errorMessage = "Demo mode has a few example movies. Add a TMDB API key in Settings to search the full catalog."
+                errorMessage = "Demo mode has a few example movies. Configure a key in MovieFinder/Secrets.xcconfig to search the full catalog."
             }
             return
         }
@@ -504,7 +495,7 @@ struct ContentView: View {
         isLoadingOffers = true
         defer { isLoadingOffers = false }
 
-        let key = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        let key = bundledAPIKey
         if key.isEmpty {
             offerGroups = DemoCatalog.offers(for: movie)
             return

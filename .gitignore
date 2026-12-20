@@ -3,3 +3,4 @@
 *.xcuserstate
 DerivedData/
 build/
+MovieFinder/Secrets.xcconfig
